@@ -6606,6 +6606,26 @@ body.lightTheme .internetSearchLaunch{
     return source==='cifraclub'?'CifraClub':'Ultimate Guitar';
   }
 
+  function appendExternalSearchLinks(query){
+    if(!navigator.onLine || query.length<2)return;
+    var notice=document.createElement('div');
+    notice.className='internetSearchState';
+    var label=document.createElement('div');
+    label.textContent='Búsqueda alternativa en el navegador (sin importar automáticamente):';
+    notice.appendChild(label);
+    [
+      ['CifraClub','https://www.google.com/search?q='+encodeURIComponent(query+' acordes site:cifraclub.com')],
+      ['Ultimate Guitar','https://www.ultimate-guitar.com/search.php?search_type=title&value='+encodeURIComponent(query)],
+      ['LaCuerda','https://www.google.com/search?q='+encodeURIComponent(query+' acordes site:lacuerda.net')]
+    ].forEach(function(source){
+      var link=document.createElement('a');
+      link.href=source[1];link.target='_blank';link.rel='noopener noreferrer';
+      link.textContent=source[0];link.style.cssText='display:inline-block;margin:8px 12px 0 0;text-decoration:underline;color:inherit';
+      notice.appendChild(link);
+    });
+    host.appendChild(notice);
+  }
+
   function renderResults(query,results,errors){
     host.innerHTML='';
     var summary=document.createElement('div');
@@ -6618,6 +6638,7 @@ body.lightTheme .internetSearchLaunch{
       empty.className='internetSearchState';
       empty.textContent='No se encontraron resultados utilizables.'+(errors&&errors.length?' Una de las fuentes respondió con error.':'');
       host.appendChild(empty);
+      appendExternalSearchLinks(query);
       return;
     }
 
@@ -6637,6 +6658,7 @@ body.lightTheme .internetSearchLaunch{
       row.appendChild(info);row.appendChild(use);box.appendChild(row);
     });
     host.appendChild(box);
+    if(errors&&errors.length)appendExternalSearchLinks(query);
   }
 
   function showSearchMessage(message){
@@ -6665,8 +6687,10 @@ body.lightTheme .internetSearchLaunch{
     launch.setAttribute('aria-busy','true');
     if(hint)hint.textContent='Buscando en CifraClub y Ultimate Guitar…';
     showSearchMessage('Buscando coincidencias en Internet…');
+    var controller=new AbortController();
+    var timeout=setTimeout(function(){controller.abort()},12000);
     try{
-      var r=await fetch('/api/song-search?q='+encodeURIComponent(query),{cache:'no-store'});
+      var r=await fetch('/api/song-search?q='+encodeURIComponent(query),{cache:'no-store',signal:controller.signal});
       var d=await r.json();
       if(serial!==requestSerial||query!==String(input.value||'').trim())return;
       if(!r.ok||d.ok===false)throw new Error(d.error||'Error de búsqueda');
@@ -6674,8 +6698,12 @@ body.lightTheme .internetSearchLaunch{
       lastQuery=query;
       renderResults(query,currentResults,d.errors||[]);
     }catch(e){
-      if(serial===requestSerial)showSearchMessage('No se pudo buscar en Internet: '+String(e&&e.message||e));
+      if(serial===requestSerial && query===String(input.value||'').trim()){
+        showSearchMessage('No se pudo buscar en Internet: '+(e&&e.name==='AbortError'?'tiempo de espera agotado':String(e&&e.message||e)));
+        appendExternalSearchLinks(query);
+      }
     }finally{
+      clearTimeout(timeout);
       searching=false;
       launch.disabled=false;
       launch.removeAttribute('aria-busy');
