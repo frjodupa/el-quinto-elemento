@@ -8,3 +8,13 @@
 - Incidencias: ver `.gitop/incidents.json`. No marcar como resueltas sin prueba.
 - Próximo paso: auditoría de solo lectura; identificar problemas y pruebas existentes antes de modificar código.
 - Despliegue autorizado: NO.
+
+## Checkpoint QA — 2026-12-15
+
+- Rama: `gitop/qa-recuperar-buscador-20261214`.
+- Versión del repositorio: 82; versión efectiva de producción no verificada.
+- Buscador: 8/8 escenarios simulados; cuatro enlaces alternativos.
+- Conversor experimental: 13/13 casos sintéticos; no conectado al editor.
+- Pruebas reproducibles: `node scripts/test-internet-search-resilience.cjs` y `node scripts/test-song-chord-converter-qa.mjs`.
+- Bloqueos: MCP real, licencia de almacenamiento, integración y pruebas navegador/offline reales. El Worker preview bloquea actualmente todas las API.
+- Estado EQE-SEARCH-001: PARTIAL. No se autoriza despliegue de producción. No modificar repertorio, D1 ni Service Worker.
