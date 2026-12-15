@@ -5,7 +5,8 @@ export async function inspectAcordes(){
  let session='',version='';
  async function call(method,params,id){
   const h={...headers};if(session)h['Mcp-Session-Id']=session;if(version)h['MCP-Protocol-Version']=version;
-  const response=await fetch('https://acordes.online/mcp',{method:'POST',headers:h,redirect:'error',signal:controller.signal,body:JSON.stringify({jsonrpc:'2.0',method,params,...(id===undefined?{}:{id})})});
+  const response=await fetch('https://acordes.online/mcp',{method:'POST',headers:h,redirect:'manual',signal:controller.signal,body:JSON.stringify({jsonrpc:'2.0',method,params,...(id===undefined?{}:{id})})});
+  if(response.status>=300 && response.status<400)throw Error(method+' redirección HTTP '+response.status+' no permitida');
   if(!response.ok)throw Error(method+' HTTP '+response.status);
   session=response.headers.get('Mcp-Session-Id')||session;
   if(id===undefined)return null;
