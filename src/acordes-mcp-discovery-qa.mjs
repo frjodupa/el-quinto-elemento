@@ -1,5 +1,5 @@
 // Diagnóstico de solo lectura: descubre el contrato MCP, sin recuperar letras.
-export async function inspectAcordes(){
+export async function inspectAcordes(query='', artist=''){
  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),9000);
  const headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream'};
  let session='',version='';
@@ -18,5 +18,5 @@ export async function inspectAcordes(){
   }
   const data=await response.json();if(data.error)throw Error(data.error.message);if(data.id!==id)throw Error('ID inesperado');return data.result;
  }
- try{const init=await call('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'EQE-QA',version:'1.0'}},1);version=init.protocolVersion;await call('notifications/initialized',{});const list=await call('tools/list',{},2);const search=list.tools.find(t=>t.name==='buscar_canciones');return {ok:true,protocolVersion:version,searchSchema:search?.inputSchema||null,tools:list.tools.map(t=>t.name)};}finally{clearTimeout(timer);}
+ try{const init=await call('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'EQE-QA',version:'1.0'}},1);version=init.protocolVersion;await call('notifications/initialized',{});const list=await call('tools/list',{},2);const search=list.tools.find(t=>t.name==='buscar_canciones');if(query){if(!search)throw Error('Herramienta de búsqueda no disponible');const result=await call('tools/call',{name:'buscar_canciones',arguments:{consulta:query,...(artist?{artista:artist}:{}),limite:5}},3);if(result.isError)throw Error('El proveedor devolvió un error de búsqueda');return {ok:true,query,artist,result};}return {ok:true,protocolVersion:version,searchSchema:search?.inputSchema||null,tools:list.tools.map(t=>t.name)};}finally{clearTimeout(timer);}
 }
