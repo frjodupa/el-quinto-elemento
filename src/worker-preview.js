@@ -1,4 +1,5 @@
-// QA aislado: sin D1, sincronización ni acceso a proveedores externos.
+// QA aislado: sin D1 ni sincronización; diagnóstico MCP de solo lectura.
+import { inspectAcordes } from './acordes-mcp-discovery-qa.mjs';
 import { convertAuthorizedSheet } from './song-chord-converter-qa.mjs';
 import { qaPreviewHtml } from './song-chord-preview-qa.mjs';
 const LIMIT=65536;
@@ -6,6 +7,10 @@ const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Contro
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
+  if(url.pathname==='/qa/mcp-check'){
+   if(request.method!=='GET')return reply({error:'Método no permitido'},405);
+   try{return reply(await inspectAcordes())}catch(e){return reply({ok:false,error:String(e.message||e).slice(0,200)},502)}
+  }
   if(url.pathname==='/qa/convert'){
    if(request.method!=='GET')return reply({error:'Método no permitido'},405);
    return new Response(qaPreviewHtml,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
