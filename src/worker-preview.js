@@ -1,10 +1,29 @@
-// Entorno aislado: no contiene bindings de producción ni acceso a D1.
+// QA aislado: sin D1, sincronización ni acceso a proveedores externos.
+import { convertAuthorizedSheet } from './song-chord-converter-qa.mjs';
+const LIMIT=65536;
+const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname.startsWith('/api/') || url.pathname === '/export') {
-      return Response.json({error:'Entorno de pruebas sin sincronización en la nube'}, {status: 403, headers:{'Cache-Control':'no-store'}});
-    }
-    return env.ASSETS.fetch(request);
+ async fetch(request,env){
+  const url=new URL(request.url);
+  if(url.pathname==='/api/qa/convert'){
+   if(request.method!=='POST')return reply({error:'Método no permitido'},405);
+   if(!(request.headers.get('content-type')||'').toLowerCase().startsWith('application/json'))return reply({error:'Se requiere JSON'},415);
+   const origin=request.headers.get('origin');
+   if(origin && origin!==url.origin)return reply({error:'Origen no permitido'},403);
+   if(Number(request.headers.get('content-length')||0)>LIMIT)return reply({error:'Solicitud demasiado grande'},413);
+   let body;
+   try{
+    const reader=request.body?.getReader();
+    if(!reader)return reply({error:'JSON requerido'},400);
+    let bytes=0; const decoder=new TextDecoder('utf-8',{fatal:true});let raw='';
+    for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>LIMIT){await reader.cancel();return reply({error:'Solicitud demasiado grande'},413)}raw+=decoder.decode(value,{stream:true});}
+    raw+=decoder.decode();body=JSON.parse(raw);
+   }catch{return reply({error:'JSON inválido'},400)}
+   if(!body||body.authorized!==true||typeof body.content!=='string'||!body.content.trim())return reply({error:'Se requiere texto propio o autorizado'},400);
+   const sheet=convertAuthorizedSheet(body.content);
+   return reply({ok:true,previewOnly:true,sheet});
   }
+  if(url.pathname.startsWith('/api/')||url.pathname==='/export')return reply({error:'Entorno de pruebas sin sincronización en la nube'},403);
+  return env.ASSETS.fetch(request);
+ }
 };
