@@ -1,10 +1,15 @@
 // QA aislado: sin D1, sincronización ni acceso a proveedores externos.
 import { convertAuthorizedSheet } from './song-chord-converter-qa.mjs';
+import { qaPreviewHtml } from './song-chord-preview-qa.mjs';
 const LIMIT=65536;
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
+  if(url.pathname==='/qa/convert'){
+   if(request.method!=='GET')return reply({error:'Método no permitido'},405);
+   return new Response(qaPreviewHtml,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
+  }
   if(url.pathname==='/api/qa/convert'){
    if(request.method!=='POST')return reply({error:'Método no permitido'},405);
    if(!(request.headers.get('content-type')||'').toLowerCase().startsWith('application/json'))return reply({error:'Se requiere JSON'},415);
