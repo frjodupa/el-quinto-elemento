@@ -7,6 +7,12 @@ const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Contro
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
+  if(url.pathname==='/qa/search-check'){
+   if(request.method!=='GET')return reply({error:'Método no permitido'},405);
+   const q=(url.searchParams.get('q')||'').trim(), artist=(url.searchParams.get('artist')||'').trim();
+   if(q.length<2||q.length>120||artist.length>120)return reply({error:'Consulta inválida'},400);
+   try{return reply(await inspectAcordes(q,artist))}catch(e){return reply({ok:false,error:String(e.message||e).slice(0,200)},502)}
+  }
   if(url.pathname==='/qa/mcp-check'){
    if(request.method!=='GET')return reply({error:'Método no permitido'},405);
    try{return reply(await inspectAcordes())}catch(e){return reply({ok:false,error:String(e.message||e).slice(0,200)},502)}
