@@ -1,5 +1,31 @@
 {
   "schema_version": 1,
   "project": "el-quinto-elemento",
-  "incidents": []
+  "incidents": [
+    {
+      "id": "EQE-SEARCH-001",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "symptom": "Kamikaze devuelve cero resultados en PWA v80",
+      "evidence": [
+        "Captura del usuario",
+        "Dependencia del fallback de CifraClub respecto a Ultimate Guitar",
+        "QA: ocho escenarios simulados del buscador y trece del conversor superados"
+      ],
+      "diagnosis": "Fragilidad del fallback confirmada en código; causa HTTP real no verificada.",
+      "changes": [
+        "ae41d94: cuarta fuente como enlace alternativo",
+        "68ce05b: regresión del buscador",
+        "16508ec: conversor aislado",
+        "2f8a4a1: regresión del conversor"
+      ],
+      "blockers": [
+        "Conexión MCP real no validada",
+        "Permisos de importación permanente no confirmados",
+        "QA preview bloquea todos los endpoints API; requiere ruta de pruebas aislada",
+        "Validación navegador/iPhone/iPad pendiente"
+      ],
+      "next_action": "Habilitar exclusivamente una ruta QA de conversión de texto autorizado, sin D1, y probar integración con datos sintéticos. No publicar producción."
+    }
+  ]
 }
