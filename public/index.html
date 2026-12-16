@@ -2229,7 +2229,7 @@ body.lightTheme .duplicateChordBanner strong{color:#332606}
         <svg aria-hidden="true" class="internetGlobe" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
         <span>Buscar en Internet</span>
       </button>
-      <span id="internetSearchHint" class="internetSearchHint">CifraClub y Ultimate Guitar · necesita conexión</span>
+      <span id="internetSearchHint" class="internetSearchHint">Acordes.Online · necesita conexión</span>
     </div>
     <div id="internetSearchHost" class="internetSearchHost" aria-live="polite" aria-atomic="false"></div>
 
@@ -6603,7 +6603,7 @@ body.lightTheme .internetSearchLaunch{
   }
 
   function sourceName(source){
-    return source==='cifraclub'?'CifraClub':'Ultimate Guitar';
+    return source==='acordes-online'?'Acordes.Online':source==='cifraclub'?'CifraClub':'Ultimate Guitar';
   }
 
   function appendExternalSearchLinks(query){
@@ -6655,7 +6655,12 @@ body.lightTheme .internetSearchLaunch{
       info.appendChild(title);info.appendChild(meta);
 
       var use=document.createElement('button');use.type='button';use.className='internetUseBtn';use.textContent='Usar';
-      use.addEventListener('click',function(){useResult(item,use)});
+      if(item.source==='acordes-online'){
+        use.textContent='Ver acordes';
+        use.addEventListener('click',function(){
+          if(typeof item.id==='string' && /^[a-z0-9_-]+\/[a-z0-9_-]+$/i.test(item.id) && item.url==='https://acordes.online/'+item.id)window.open(item.url,'_blank','noopener,noreferrer');
+        });
+      }else use.addEventListener('click',function(){useResult(item,use)});
       row.appendChild(info);row.appendChild(use);box.appendChild(row);
     });
     host.appendChild(box);
@@ -6686,7 +6691,7 @@ body.lightTheme .internetSearchLaunch{
     searching=true;
     launch.disabled=true;
     launch.setAttribute('aria-busy','true');
-    if(hint)hint.textContent='Buscando en CifraClub y Ultimate Guitar…';
+    if(hint)hint.textContent='Buscando en Acordes.Online…';
     showSearchMessage('Buscando coincidencias en Internet…');
     var controller=new AbortController();
     var timeout=setTimeout(function(){controller.abort()},12000);
@@ -6708,7 +6713,7 @@ body.lightTheme .internetSearchLaunch{
       searching=false;
       launch.disabled=false;
       launch.removeAttribute('aria-busy');
-      if(hint)hint.textContent='CifraClub y Ultimate Guitar · necesita conexión';
+      if(hint)hint.textContent='Acordes.Online · necesita conexión';
     }
   }
 
