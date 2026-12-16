@@ -1,11 +1,11 @@
-const CACHE='quinto-elemento-v82';
+const CACHE='quinto-elemento-v98';
 const CORE=[
   './',
   './index.html',
-  './manifest.webmanifest?v=82',
+  './manifest.webmanifest?v=98',
   './version.json',
   './pdf-chords-v44.json',
-  './premium.css?v=97',
+  './premium.css?v=98',
   './premium-icons.js?v=77',
   './song-quick-edit.js?v=97',
   './premium-icon-192.png?v=77',
