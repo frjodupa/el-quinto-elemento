@@ -6468,7 +6468,7 @@ body.lightTheme .internetSearchLaunch{
     var existing=exactLocalIndex(title);
     if(existing>=0){completeExisting(existing,sheet);return}
 
-    if(!confirm('Añadir «'+title+'» al cancionero con la letra y los acordes encontrados en '+(sheet.source==='cifraclub'?'CifraClub':'Ultimate Guitar')+'?'))return;
+    if(!confirm('Añadir «'+title+'» al cancionero con la letra y los acordes encontrados en '+(sheet.source==='authorized-demo'?'contenido original de prueba':sheet.source==='cifraclub'?'CifraClub':'Ultimate Guitar')+'?'))return;
 
     var obj={title:title,text:text,artist:String(sheet.artist||'')};
     customSongs.push(obj);
@@ -6588,6 +6588,29 @@ body.lightTheme .internetSearchLaunch{
     host.appendChild(notice);
   }
 
+  async function importAuthorizedDemo(button){
+    if(button.disabled)return;
+    button.disabled=true;
+    try{
+      var r=await fetch('/qa/authorized-demo.json',{cache:'no-store'});
+      var d=await r.json();
+      if(!r.ok||!d.content||!d.title||!d.artist)throw Error('Ejemplo no disponible');
+      var response=await fetch('/api/qa/convert',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({authorized:true,content:d.content})});
+      var result=await response.json(),sheet=result.sheet;
+      if(!response.ok||!result.ok||!sheet||sheet.requiresReview||!sheet.text||!sheet.anchors.length)throw Error('La conversión necesita revisión');
+      if(exactLocalIndex(d.title)>=0){alert('La canción ya existe. No se ha modificado.');return}
+      addNewSong({source:'authorized-demo',title:d.title,artist:d.artist,text:sheet.text,chordData:sheet.chordData});
+    }catch(e){alert('No se pudo importar: '+String(e.message||e))}
+    finally{button.disabled=false}
+  }
+  function appendAuthorizedImport(query){
+    if(!navigator.onLine)return;
+    var notice=document.createElement('div');notice.className='internetSearchState';
+    var b=document.createElement('button');b.type='button';b.className='internetUseBtn';b.textContent='Añadir canción autorizada de prueba';
+    b.addEventListener('click',function(){importAuthorizedDemo(b)});
+    notice.appendChild(b);host.appendChild(notice);
+  }
+
   function renderResults(query,results,errors){
     host.innerHTML='';
     var summary=document.createElement('div');
@@ -6601,6 +6624,7 @@ body.lightTheme .internetSearchLaunch{
       empty.textContent='No se encontraron resultados utilizables.'+(errors&&errors.length?' Una de las fuentes respondió con error.':'');
       host.appendChild(empty);
       appendExternalSearchLinks(query);
+      if(location.hostname==='eqe-cancionero-integral-qa.joseduqueparedes.workers.dev')appendAuthorizedImport(query);
       return;
     }
 
@@ -6626,6 +6650,7 @@ body.lightTheme .internetSearchLaunch{
     });
     host.appendChild(box);
     if(errors&&errors.length)appendExternalSearchLinks(query);
+    if(location.hostname==='eqe-cancionero-integral-qa.joseduqueparedes.workers.dev')appendAuthorizedImport(query);
   }
 
   function showSearchMessage(message){
