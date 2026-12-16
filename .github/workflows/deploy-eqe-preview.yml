@@ -1,5 +1,7 @@
 name: EQE - Publicar entorno de pruebas (manual)
 on:
+  push:
+    branches: [gitop/qa-recuperar-buscador-20261214]
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,6 +11,7 @@ concurrency:
 jobs:
   preview:
     name: Publicar pruebas aisladas
+    if: github.ref == 'refs/heads/gitop/qa-recuperar-buscador-20261214'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,7 +26,9 @@ jobs:
           test -f src/worker-preview.js
           node scripts/test-pwa-version.cjs
           node scripts/test-repeated-chords.cjs
-          grep -q '"name": "eqe-acordes-v91-pruebas"' wrangler.eqe-preview.jsonc
+          node scripts/test-internet-search-resilience.cjs
+          node scripts/test-song-chord-converter-qa.mjs
+          grep -q '"name": "eqe-cancionero-integral-qa"' wrangler.eqe-preview.jsonc
           ! grep -q 'crimson-rice-1fe1' wrangler.eqe-preview.jsonc
           ! grep -q 'd1_databases' wrangler.eqe-preview.jsonc
           ! grep -q 'DB.prepare' src/worker-preview.js
