@@ -18,7 +18,7 @@ export default {
   }
   if(url.pathname==='/qa/search'){
    if(request.method!=='GET')return reply({error:'Método no permitido'},405);
-   return new Response(qaSearchHtml,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
+   return new Response(qaSearchHtml,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
   }
   if(url.pathname==='/qa/search-check'){
    if(request.method!=='GET')return reply({error:'Método no permitido'},405);
@@ -32,7 +32,7 @@ export default {
   }
   if(url.pathname==='/qa/convert'){
    if(request.method!=='GET')return reply({error:'Método no permitido'},405);
-   return new Response(qaPreviewHtml,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
+   return new Response(qaPreviewHtml,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
   }
   if(url.pathname==='/api/qa/convert'){
    if(request.method!=='POST')return reply({error:'Método no permitido'},405);
